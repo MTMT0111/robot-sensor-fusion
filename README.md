@@ -24,6 +24,31 @@ Both commands print JSON with measurement coverage, error metrics, final poses a
 
 The filter falls back to wheels for 500 intervals. When gyro updates resume, they measure **new turns**. They cannot restore the absolute heading lost during the gap. The final XY error after the gap is 1.16 m, below the wheel-only 2.50 m, even though the error averaged over the full trajectory is worse.
 
+## Can a heading observation repair the drift?
+
+A gyro reports how fast the robot turns. What if we also get an absolute direction once a second? On the same circuit, adding a **simulated compass** from second 21 reduced full-drive XY RMSE from 145.84 to 38.85 cm. The first observation corrected yaw but increased position error briefly. An absolute heading does not directly measure position.
+
+![Replay of a ten-second gyro outage with and without synthetic heading updates](docs/heading.svg)
+
+The [paired experiment](tools/heading_study.py) removes one of three ten-second windows per replay, starting at 10, 20 or 30 s. Both methods regain gyro readings at the same time. The aided filter also receives reference yaw with Gaussian noise (2° standard deviation) once per second, starting one second after the gap. The added observations are synthetic. No compass was recorded in Gazebo.
+
+| Across 4 drives × 3 outage windows | Gyro resumes | With compass |
+| --- | ---: | ---: |
+| Median post-outage XY RMSE | 1.029 m | 0.287 m |
+| Median post-outage yaw RMSE | 0.432 rad | 0.054 rad |
+| Median full-drive XY RMSE | 0.853 m | 0.240 m |
+
+Post-outage scores include all timestamps strictly after the gap, including the wait for the first observation. XY RMSE after the gap fell in all 12 comparisons. Final position error fell in 10 and rose on both zigzags for the earliest outage. These replays share underlying trajectories and simulated noise at matching timestamps within each drive. They are paired comparisons, not 12 independent trials.
+
+```sh
+python -m tools.heading_study --csv heading.csv
+python -m tools.heading_plot --svg heading.svg
+```
+
+[All 24 rows](docs/heading.csv) · [Estimator](robot_sensor_fusion/recovery.py) · [Timing and angle tests](tests/test_recovery.py)
+
+For your own readings, pass a sequence of `Heading(t_ns, yaw_rad, std_rad)` to `recover(samples, imu, headings)`. Use the same yaw frame and clock as the poses. Each observation updates the first wheel endpoint at or after its timestamp. The defaults reject observations over 20 ms old and wrapped residuals above 2 radians. Position can change through covariance with heading.
+
 ## Three routes, four drives, identical parameters
 
 XY RMSE in **centimetres**, including the initial pose. The first three drives come from [one Gazebo Classic run](https://github.com/MTMT0111/ros2-turtlebot3-autonomous-robot/actions/runs/52580789175). The last two columns use the same artificial outage on each drive.

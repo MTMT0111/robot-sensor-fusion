@@ -238,22 +238,19 @@ def score(samples, poses) -> dict[str, float]:
     return metrics
 
 
-def evaluate(samples, imu, config: Config = Config()) -> Result:
-    """Run wheel-only, wheel-distance/gyro-turn and EKF from the same first pose.
-
-    IMU can be prefiltered or empty. Both gyro methods use wheel turns when
-    coverage is insufficient. Only scoring reads reference poses after t0.
-    """
+def _initial_pose(samples, imu):
     if len(samples) < 2:
         raise ValueError('expected at least two wheel samples')
     _check_times(samples, 'wheel')
     _check_times(imu, 'gyro')
     start = samples[0]
-    initial = Pose(start.t_ns, start.x_m, start.y_m, start.yaw_rad)
-    wheel, gyro, ekf = (Estimate([initial], [ZERO], {}) for _ in range(3))
-    used = []
-    index = used_samples = 0
-    while index < len(imu) and imu[index].t_ns <= start.t_ns:
+    return Pose(start.t_ns, start.x_m, start.y_m, start.yaw_rad)
+
+
+def _intervals(samples, imu, config):
+    """Yield controls, optional gyro integrals, and raw counts for each (a,b]."""
+    index = 0
+    while index < len(imu) and imu[index].t_ns <= samples[0].t_ns:
         index += 1
     for a, b in pairwise(samples):
         dt = (b.t_ns - a.t_ns) / NS
@@ -272,12 +269,26 @@ def evaluate(samples, imu, config: Config = Config()) -> Result:
         while index < len(imu) and imu[index].t_ns <= b.t_ns:
             index += 1
         observation = _gyro(a.t_ns, b.t_ns, imu[first:index], config)
+        yield b.t_ns, distance, turn, var_d, var_t, observation, index - first
+
+
+def evaluate(samples, imu, config: Config = Config()) -> Result:
+    """Run wheel-only, wheel-distance/gyro-turn and EKF from the same first pose.
+
+    IMU can be prefiltered or empty. Both gyro methods use wheel turns when
+    coverage is insufficient. Only scoring reads reference poses after t0.
+    """
+    initial = _initial_pose(samples, imu)
+    wheel, gyro, ekf = (Estimate([initial], [ZERO], {}) for _ in range(3))
+    used = []
+    used_samples = 0
+    for t_ns, distance, turn, var_d, var_t, observation, n in _intervals(samples, imu, config):
         used.append(observation is not None)
         if observation is not None:
-            used_samples += index - first
+            used_samples += n
         for track in (wheel, gyro, ekf):
             angle, var = observation if track is gyro and observation else (turn, var_t)
-            pose, p = _step(track.poses[-1], track.covariances[-1], b.t_ns,
+            pose, p = _step(track.poses[-1], track.covariances[-1], t_ns,
                             distance, angle, var_d, var, observation if track is ekf else None)
             track.poses.append(pose)
             track.covariances.append(p)

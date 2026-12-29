@@ -26,3 +26,7 @@ jobs:
           robot-sensor-fusion examples/evaluation --drop 10 20 --svg /tmp/drop.svg > /tmp/drop.json
           diff -q docs/circuit.svg /tmp/circuit.svg
           diff -q docs/drop.svg /tmp/drop.svg
+          python -m tools.heading_study --csv /tmp/heading.csv > /tmp/heading.json
+          python -m tools.heading_plot --svg /tmp/heading.svg
+          diff -q docs/heading.csv /tmp/heading.csv
+          diff -q docs/heading.svg /tmp/heading.svg

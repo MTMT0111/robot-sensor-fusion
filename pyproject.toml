@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "robot-sensor-fusion"
+version = "0.1.0"
+description = "Replay wheel and IMU fusion against synchronized planar pose measurements."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+robot-sensor-fusion = "robot_sensor_fusion.__main__:main"
+
+[project.urls]
+Repository = "https://github.com/MTMT0111/robot-sensor-fusion"
+
+[tool.setuptools]
+packages = ["robot_sensor_fusion"]

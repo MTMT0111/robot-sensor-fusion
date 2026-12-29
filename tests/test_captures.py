@@ -1,4 +1,4 @@
-"""Regression checks on the three archived Gazebo drives, including an IMU outage."""
+"""Regression checks on four Gazebo drives, including a repeat and IMU outages."""
 
 import csv
 from itertools import pairwise
@@ -13,6 +13,7 @@ from robot_sensor_fusion.__main__ import run
 EXAMPLES = Path(__file__).resolve().parents[1] / 'examples'
 # Aligned frames, raw joint rows, raw world rows, raw gyro rows.
 COUNTS = {
+    'zigzag-repeat': (4776, 4776, 4777, 19108),
     'calibration': (2531, 2531, 2531, 10125),
     'evaluation': (5002, 5048, 5002, 20193),
     'validation': (4792, 4792, 4793, 19173),
@@ -21,11 +22,16 @@ COUNTS = {
 # XY RMSE, final XY error, final x and final y in metres. Wheel-only estimates
 # do not depend on IMU availability. The other baselines have two snapshots.
 WHEEL = {
+    'zigzag-repeat': (.6881194667, 1.5195110328, -.9755300922, .9570809278),
     'calibration': (.1881179492, .2486647718, 2.0387270031, -.5896023538),
     'evaluation': (1.2875245151, 2.5005246563, -.9629342301, -2.7842217816),
     'validation': (.6950043630, 1.4760181079, -.9313967734, .9250020506),
 }
 FULL = {
+    'zigzag-repeat': {
+        'gyro': (.1214009092, .1301425928, -.6457812888, -.5265606871),
+        'ekf': (.1134873521, .1391076647, -.6583445146, -.5085085650),
+    },
     'calibration': {
         'gyro': (.0718536213, .0735010333, 1.7198820193, -.5559893876),
         'ekf': (.0693365567, .0675875674, 1.7258600613, -.5565184115),
@@ -40,6 +46,10 @@ FULL = {
     },
 }
 DROPPED = {
+    'zigzag-repeat': {
+        'gyro': (.1863789997, .1452342426, -.5793853963, -.6251947742),
+        'ekf': (.1827224143, .1324674578, -.5916712997, -.6040900317),
+    },
     'calibration': {
         'gyro': (1.0608734087, 2.4346553479, .0018625241, -2.1992735509),
         'ekf': (1.0486928591, 2.4034667621, .0430853133, -2.1977845646),
@@ -61,7 +71,7 @@ class CaptureTests(unittest.TestCase):
             with self.subTest(route=route):
                 folder = EXAMPLES / route
                 summary = json.loads((folder / 'summary.json').read_text(encoding='utf-8'))
-                self.assertEqual(summary['route'], route)
+                self.assertEqual(summary['route'], 'validation' if route == 'zigzag-repeat' else route)
                 self.assertEqual(len(summary['reached']), len(summary['targets']))
                 self.assertEqual(summary['interpolated_world'], 0)
                 streams = []

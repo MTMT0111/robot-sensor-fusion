@@ -33,13 +33,14 @@ robot-sensor-fusion examples/evaluation --drop 10 20 --svg loss.svg
 | [绕柱](examples/calibration) | 18.81 | 7.19 | 6.93 | 106.09 | 104.87 |
 | [环线](examples/evaluation) | 128.75 | 8.98 | 8.04 | 148.84 | 145.84 |
 | [折线](examples/validation) | 69.50 | 11.81 | 10.96 | 22.36 | 22.08 |
+| [折线复跑](examples/zigzag-repeat) | 68.81 | 12.14 | 11.35 | 18.64 | 18.27 |
 
-三次完整回放的 EKF 位置均方根误差均较低。单看环线终点，直接积分的误差为 8.77 厘米，小于 EKF 的 10.53 厘米。每条路线只采集一次，断流窗口也只有一组，未做实车验证。
+四次完整回放的 EKF 位置均方根误差均较低。单看环线终点，直接积分的误差为 8.77 厘米，小于 EKF 的 10.53 厘米。[折线复跑](https://github.com/MTMT0111/ros2-turtlebot3-autonomous-robot/actions/runs/52583407445)使用相同途经点和仿真种子，重启了仿真服务器。其余两条路线各跑一次，断流窗口只有一组，未做实车验证。
 
 ## 数据与算法
 
-- [ROS 2 采集程序](https://github.com/MTMT0111/ros2-turtlebot3-autonomous-robot/tree/d37fc5a3b59b7a147f62935e63839708d4092139/experiments/field_logs)共记录 12,325 对轮角与仿真世界位姿、49,491 条原始角速度。其中 49,288 条角速度落在轮角区间内。控制器使用仿真世界位姿，估计器只用第一个参考位姿初始化，其余参考值仅用于评分。
+- [ROS 2 采集程序](https://github.com/MTMT0111/ros2-turtlebot3-autonomous-robot/tree/d37fc5a3b59b7a147f62935e63839708d4092139/experiments/field_logs)共记录 17,101 对轮角与仿真世界位姿、68,599 条原始角速度。其中 68,388 条角速度落在轮角区间内。控制器使用仿真世界位姿，估计器只用第一个参考位姿初始化，其余参考值仅用于评分。
 - 轮角约 50 Hz，陀螺仪约 200 Hz。对每个轮角区间 `(a,b]`，只使用截至 b 的该区间读数，按相邻时间戳的中点划分积分时长。读数不足两条或含边界在内的间隔超过 8 毫秒时回退到轮速。
 - EKF 用轮速预测圆弧运动，将当前区间转角加入状态，再用陀螺仪积分值修正。更新后只保留位置、朝向及其 3×3 协方差。默认轮半径 33 毫米、轮距 160 毫米。噪声标准差是预设参数，未使用路线拟合。未显式建模零偏、倾斜、打滑相关性和通信延迟。
 
-自带数据需放在同一目录，使用同一个时钟。`aligned.csv` 表头为 `t_ns,left_rad,right_rad,x_m,y_m,yaw_rad`，`imu.csv` 表头为 `t_ns,wz_rad_s`。时间用整数纳秒，长度用米，角度用弧度。轮角连续展开，前进为正。运行 `python -m unittest discover -s tests -v` 可复算全部六组实验。
+自带数据需放在同一目录，使用同一个时钟。`aligned.csv` 表头为 `t_ns,left_rad,right_rad,x_m,y_m,yaw_rad`，`imu.csv` 表头为 `t_ns,wz_rad_s`。时间用整数纳秒，长度用米，角度用弧度。轮角连续展开，前进为正。运行 `python -m unittest discover -s tests -v` 可复算全部八组实验。

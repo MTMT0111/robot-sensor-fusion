@@ -1,0 +1,28 @@
+{
+  "run": "https://github.com/MTMT0111/ros2-turtlebot3-autonomous-robot/actions/runs/53016520951",
+  "capture_commit": "87c384ceffef9f4ff4a4a0ffa3c8d6d4d834187f",
+  "protocol_commit": "227a1f92b931c00a2f32400faff0b17f96fb68d9",
+  "estimator_commit": "f9f2790552b9f05f1fd7b424fe54919078b3b91a",
+  "frozen_files": {
+    "robot_sensor_fusion/core.py": "d1e3b5f74ca31f01f39f3afc277d0052e6f189597fe662130ecfe9acb43f1f60",
+    "robot_sensor_fusion/guard.py": "1875f3bc38e4ff5782edad0ef4f26012a4ef7fb2c7f2dbe979c27152e9e1c8df",
+    "robot_sensor_fusion/recovery.py": "7a1c2f3bf7354ab52aff0300555318063191b32d6f8534b66ff657056cbc39c4",
+    "tools/fault_study.py": "d1f4d320b5d659c7ebc5c5c5f434a7b5cc96a714c192775f8a44c6f429bc49e3",
+    "tools/heading_study.py": "e1ffb78842d633ea2898f809f9ff30cd552f5d672e3d400399364c78f715d22b",
+    "docs/switchback-protocol.md": "8af65cd2dbb2b37d66802ee897117d8817fa42eb52c6554f3f4d956ac1100f1e"
+  },
+  "sha256": {
+    "701/aligned.csv": "b1e980d27f9f9fae4af1f20015b3d1456a2c0aed6782d6d7de01a28853017f60",
+    "701/imu.csv": "c0aeae54492b2a621b25d8c8f880c1a3c6a65f32eeef241d71c2e821c2123b40",
+    "701/summary.json": "f1371c4381b864bf502f668e220a00ac7586cb78587a0cd43270198101909bd0",
+    "701/source.json": "88a5eba9c261f3c423175ddfd00bda1b66b5175030f9eea3909a7b5bea510531",
+    "702/aligned.csv": "dea340063cb8be57468df1cd59f85d5f05ec84b5df8ac38cd46f4abe41d62398",
+    "702/imu.csv": "1fd88916289b2f5747e99b4796b9df84d353649a3bd319386e5a7f1db7e39ed4",
+    "702/summary.json": "5fc40c374ee07a028fc8d1313290caede576e67b1182a615104fca0bf05dba08",
+    "702/source.json": "d3b9c88bea3cfbc02258aa259b2a1de69905efdbe775aae73f8c3f3b1a35ac4f",
+    "703/aligned.csv": "b1e980d27f9f9fae4af1f20015b3d1456a2c0aed6782d6d7de01a28853017f60",
+    "703/imu.csv": "c7eeb400d2aa4269276b517fa0df3733e7d56d4c3317d1c5fa899131bfedbda3",
+    "703/summary.json": "256498012514577ecb2e9855e00a3c87ae797a4519ae4d7c3722eebce12f9cb3",
+    "703/source.json": "4c68e5d1c46fef2925496ea18d8f21174004b36fba10ad64bee912b4d2d1c893"
+  }
+}

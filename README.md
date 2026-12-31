@@ -1,12 +1,23 @@
 # Robot Sensor Fusion
 
-[![Replay checks](https://github.com/MTMT0111/robot-sensor-fusion/actions/workflows/checks.yml/badge.svg)](https://github.com/MTMT0111/robot-sensor-fusion/actions/workflows/checks.yml) · [中文说明](README.zh-CN.md) · [Capture run](https://github.com/MTMT0111/ros2-turtlebot3-autonomous-robot/actions/runs/52580789175) · [Estimator](robot_sensor_fusion/core.py)
+[![Replay checks](https://github.com/MTMT0111/robot-sensor-fusion/actions/workflows/checks.yml/badge.svg)](https://github.com/MTMT0111/robot-sensor-fusion/actions/workflows/checks.yml) · [中文说明](README.zh-CN.md) · [Gazebo recordings](examples/switchback) · [Estimator](robot_sensor_fusion/core.py)
 
-**Would you trust the first compass reading after losing the gyro?** On four Gazebo drives, corrupting the first three synthetic headings fooled an immediate consistency check. Waiting for four agreeing readings reduced median post-outage position RMSE from **0.960 m to 0.433 m**. When the first five readings were wrong, **none of the 12 confirmation runs** stayed within tolerance through the finish.
+**Five wrong readings can agree with each other.** After ten seconds without a gyro, a wheel–IMU filter accepted the fourth and fifth incorrect headings on a new Gazebo route. A second synthetic heading caught both in all nine replays. When both channels shared the fault, the extra check caught neither.
 
-![Position RMSE across eight compass conditions and five methods, including early failures](docs/faults.svg)
+**[Download the offline demo](https://github.com/MTMT0111/robot-sensor-fusion/raw/main/docs/switchback-player.zip)** · [135 results](docs/switchback.csv) · [Plan published before capture](https://github.com/MTMT0111/robot-sensor-fusion/blob/227a1f92b931c00a2f32400faff0b17f96fb68d9/docs/switchback-protocol.md) · [Decision rule](robot_sensor_fusion/crosscheck.py)
 
-[480 replay results](docs/faults.csv) · [Causal filter](robot_sensor_fusion/guard.py) · [Experiment](tools/fault_study.py) · [Tests](tests/test_fault_study.py)
+Extract and open `switchback.html`. At **+4 s**, switch the second heading from **Independent** to **Shared fault**. Watch the same primary reading go from vetoed to forwarded. The inspector covers the first 12 decisions and reports scores through the finish.
+
+![Nine paired post-gap errors and all five methods under clean, three-error and five-error conditions](docs/switchback.svg)
+
+## What changed on the new route
+
+The earlier four-reading rule had **0/12** sustained recoveries under five consecutive +75° readings. This exact failure rate did not recur. On the switchback, the same rule recovered in **3/9**, all with the (20, 30] s outage. The independent veto reached **9/9**, and the shared-fault control stayed at **3/9**. Recovery requires position error ≤0.50 m and wrapped yaw error ≤10° through the finish for at least two seconds.
+
+- **Error and delay.** The independent veto lowered post-gap position RMSE in 9/9 pairs. Medians were **0.886 → 0.146 m**. The median of the nine paired changes was **−0.383 m**. In seed 701 with a (10, 20] s outage, the estimate took **79.10 s** to enter the sustained interval.
+- **Clean and shorter bursts.** With clean readings, raw heading fusion had lower error in 8/9 pairs than waiting for four readings (medians 0.110 and 0.126 m). With three wrong readings, confirmation alone recovered in 9/9 at a median 0.142 m. The peer veto changed no decisions in either condition.
+- **Extra information.** Both simulated 1 Hz channels use world yaw plus independent 2° noise. After confirmation, the peer can veto a raw disagreement over 12°. Only the calibrated primary can update the EKF. These results assume a synchronous second source in the same frame.
+- **Scope.** Each of three captures supplies three windows on one path. Seeds 701 and 703 have identical wheel and reference files. Their gyro recordings differ. Seed 703 includes two 9 ms gyro intervals and one wheel-only fallback before adding outages. [Timing and provenance](examples/switchback/README.md) explain why these replays cannot establish hardware reliability.
 
 ## Reproduce the comparison
 
@@ -16,14 +27,24 @@ Python 3.10+ with no runtime dependencies. Install in a virtual environment.
 git clone https://github.com/MTMT0111/robot-sensor-fusion.git
 cd robot-sensor-fusion
 python -m pip install .
+python -m tools.switchback --csv switchback.csv --svg switchback.svg
+python -m tools.switchback_player switchback.html
 python -m tools.fault_study --csv faults.csv --svg faults.svg
 robot-sensor-fusion examples/evaluation --svg circuit.svg
 robot-sensor-fusion examples/evaluation --drop 10 20 --svg loss.svg
 ```
 
-Run the study from the checkout. It prints JSON summaries and rebuilds both artifacts from the recorded inputs. Use fresh output paths. The last two commands replay one drive with and without gyro readings in **(10, 20] seconds** relative to its first wheel timestamp.
+Run from the checkout with fresh output paths. The [switchback replay](tools/switchback.py) prints grouped JSON and rebuilds the CSV and SVG. The inspector uses the committed CSV and recomputes event decisions. CI verifies both figures, both score tables and the unpacked HTML. The last two commands replay one drive with and without gyro readings in **(10, 20] seconds** relative to its first wheel timestamp.
 
-## What recovery costs
+## Earlier comparison on four drives
+
+On four [earlier Gazebo drives](https://github.com/MTMT0111/ros2-turtlebot3-autonomous-robot/actions/runs/52580789175), corrupting the first three synthetic headings fooled an immediate consistency check. Waiting for four agreeing readings reduced median post-outage position RMSE from **0.960 m to 0.433 m**.
+
+![Position RMSE across eight compass conditions and five methods, including early failures](docs/faults.svg)
+
+[480 replay results](docs/faults.csv) · [Causal filter](robot_sensor_fusion/guard.py) · [Experiment](tools/fault_study.py) · [Tests](tests/test_fault_study.py)
+
+### What recovery costs
 
 The first three post-outage outliers increased the plain compass median from 0.287 to 0.780 m. The immediate gate accepted the bad cluster and withheld good readings. It performed worse than the plain compass in all 12 pairs. **Four-reading confirmation was designed after seeing this failure.** It improved 11 of 12 pairs against the plain compass. The slalom with the 10–20 s outage got worse (0.284 → 0.556 m). On noise alone the extra delay increased median error to 0.341 m. These are exploratory comparisons on reused data.
 

@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 822" role="img" aria-labelledby="title description">
+<title id="title">Switchback • five incorrect compass readings</title>
+<desc id="description">Post-gap position RMSE for nine paired windows. Circles show four-reading confirmation. Squares add an independent veto. The table includes clean and shared-fault controls.</desc>
+<rect width="1180" height="822" fill="#f7fafb"/>
+<g font-family="DejaVu Sans,Arial,sans-serif">
+<text x="34" y="36" font-size="16" font-weight="700" fill="#4f6575" text-anchor="start">GAZEBO   /   SWITCHBACK     •     TWO SYNTHETIC HEADINGS     /     1 Hz</text>
+<text x="32" y="83" font-size="36" font-weight="700" fill="#112e43" text-anchor="start">What if the first five compass readings are wrong?</text>
+<text x="34" y="119" font-size="20" font-weight="400" fill="#4f6575" text-anchor="start">Each point shows post-gap position RMSE in metres. Lower is better.</text>
+<circle cx="47.0" cy="159" r="7" fill="#a74318"/>
+<text x="66" y="165" font-size="19" font-weight="700" fill="#a74318" text-anchor="start">Four to confirm</text>
+<rect x="271.0" y="152" width="14" height="14" fill="#006959"/>
+<text x="297" y="165" font-size="19" font-weight="700" fill="#006959" text-anchor="start">Add independent veto</text>
+<text x="1146" y="165" font-size="21" font-weight="700" fill="#006959" text-anchor="end">Median paired change    -0.383 m</text>
+<text x="34" y="218" font-size="20" font-weight="700" fill="#112e43" text-anchor="start">Gyro off   (10, 20] s</text>
+<path d="M93 238L93 352" stroke="#d5e0e5" stroke-width="1"/>
+<text x="93" y="376" font-size="16" font-weight="400" fill="#4f6575" text-anchor="middle">0.0</text>
+<path d="M179 238L179 352" stroke="#d5e0e5" stroke-width="1"/>
+<text x="179" y="376" font-size="16" font-weight="400" fill="#4f6575" text-anchor="middle">0.4</text>
+<path d="M264 238L264 352" stroke="#d5e0e5" stroke-width="1"/>
+<text x="264" y="376" font-size="16" font-weight="400" fill="#4f6575" text-anchor="middle">0.8</text>
+<path d="M350 238L350 352" stroke="#d5e0e5" stroke-width="1"/>
+<text x="350" y="376" font-size="16" font-weight="400" fill="#4f6575" text-anchor="middle">1.2</text>
+<text x="34" y="261" font-size="17" font-weight="700" fill="#4f6575" text-anchor="start">701</text>
+<path d="M282.6 255L224.7 255" stroke="#89a3ae" stroke-width="3"/>
+<circle cx="282.6" cy="255" r="7" fill="#a74318"/>
+<rect x="217.7" y="248" width="14" height="14" fill="#006959"/>
+<text x="34" y="301" font-size="17" font-weight="700" fill="#4f6575" text-anchor="start">702</text>
+<path d="M285.6 295L224.1 295" stroke="#89a3ae" stroke-width="3"/>
+<circle cx="285.6" cy="295" r="7" fill="#a74318"/>
+<rect x="217.1" y="288" width="14" height="14" fill="#006959"/>
+<text x="34" y="341" font-size="17" font-weight="700" fill="#4f6575" text-anchor="start">703</text>
+<path d="M274.1 335L219.8 335" stroke="#89a3ae" stroke-width="3"/>
+<circle cx="274.1" cy="335" r="7" fill="#a74318"/>
+<rect x="212.8" y="328" width="14" height="14" fill="#006959"/>
+<text x="414" y="218" font-size="20" font-weight="700" fill="#112e43" text-anchor="start">Gyro off   (20, 30] s</text>
+<path d="M473 238L473 352" stroke="#d5e0e5" stroke-width="1"/>
+<text x="473" y="376" font-size="16" font-weight="400" fill="#4f6575" text-anchor="middle">0.0</text>
+<path d="M559 238L559 352" stroke="#d5e0e5" stroke-width="1"/>
+<text x="559" y="376" font-size="16" font-weight="400" fill="#4f6575" text-anchor="middle">0.4</text>
+<path d="M644 238L644 352" stroke="#d5e0e5" stroke-width="1"/>
+<text x="644" y="376" font-size="16" font-weight="400" fill="#4f6575" text-anchor="middle">0.8</text>
+<path d="M730 238L730 352" stroke="#d5e0e5" stroke-width="1"/>
+<text x="730" y="376" font-size="16" font-weight="400" fill="#4f6575" text-anchor="middle">1.2</text>
+<text x="414" y="261" font-size="17" font-weight="700" fill="#4f6575" text-anchor="start">701</text>
+<path d="M578.7 255L496.8 255" stroke="#89a3ae" stroke-width="3"/>
+<circle cx="578.7" cy="255" r="7" fill="#a74318"/>
+<rect x="489.8" y="248" width="14" height="14" fill="#006959"/>
+<text x="414" y="301" font-size="17" font-weight="700" fill="#4f6575" text-anchor="start">702</text>
+<path d="M582.0 295L492.7 295" stroke="#89a3ae" stroke-width="3"/>
+<circle cx="582.0" cy="295" r="7" fill="#a74318"/>
+<rect x="485.7" y="288" width="14" height="14" fill="#006959"/>
+<text x="414" y="341" font-size="17" font-weight="700" fill="#4f6575" text-anchor="start">703</text>
+<path d="M571.5 335L502.0 335" stroke="#89a3ae" stroke-width="3"/>
+<circle cx="571.5" cy="335" r="7" fill="#a74318"/>
+<rect x="495.0" y="328" width="14" height="14" fill="#006959"/>
+<text x="794" y="218" font-size="20" font-weight="700" fill="#112e43" text-anchor="start">Gyro off   (30, 40] s</text>
+<path d="M853 238L853 352" stroke="#d5e0e5" stroke-width="1"/>
+<text x="853" y="376" font-size="16" font-weight="400" fill="#4f6575" text-anchor="middle">0.0</text>
+<path d="M939 238L939 352" stroke="#d5e0e5" stroke-width="1"/>
+<text x="939" y="376" font-size="16" font-weight="400" fill="#4f6575" text-anchor="middle">0.4</text>
+<path d="M1024 238L1024 352" stroke="#d5e0e5" stroke-width="1"/>
+<text x="1024" y="376" font-size="16" font-weight="400" fill="#4f6575" text-anchor="middle">0.8</text>
+<path d="M1110 238L1110 352" stroke="#d5e0e5" stroke-width="1"/>
+<text x="1110" y="376" font-size="16" font-weight="400" fill="#4f6575" text-anchor="middle">1.2</text>
+<text x="794" y="261" font-size="17" font-weight="700" fill="#4f6575" text-anchor="start">701</text>
+<path d="M1110.6 255L880.3 255" stroke="#89a3ae" stroke-width="3"/>
+<circle cx="1110.6" cy="255" r="7" fill="#a74318"/>
+<rect x="873.3" y="248" width="14" height="14" fill="#006959"/>
+<text x="794" y="301" font-size="17" font-weight="700" fill="#4f6575" text-anchor="start">702</text>
+<path d="M1103.9 295L887.1 295" stroke="#89a3ae" stroke-width="3"/>
+<circle cx="1103.9" cy="295" r="7" fill="#a74318"/>
+<rect x="880.1" y="288" width="14" height="14" fill="#006959"/>
+<text x="794" y="341" font-size="17" font-weight="700" fill="#4f6575" text-anchor="start">703</text>
+<path d="M1098.5 335L884.3 335" stroke="#89a3ae" stroke-width="3"/>
+<circle cx="1098.5" cy="335" r="7" fill="#a74318"/>
+<rect x="877.3" y="328" width="14" height="14" fill="#006959"/>
+<text x="34" y="414" font-size="18" font-weight="400" fill="#4f6575" text-anchor="start">Rows show Gazebo seeds 701–703. Each drive appears in all three windows.</text>
+<path d="M34 438L1146 438" stroke="#d5e0e5" stroke-width="1"/>
+<text x="34" y="477" font-size="25" font-weight="700" fill="#112e43" text-anchor="start">Median RMSE (m)   /   sustained recoveries</text>
+<text x="34" y="519" font-size="18" font-weight="700" fill="#4f6575" text-anchor="start">Method</text>
+<text x="458" y="519" font-size="18" font-weight="700" fill="#4f6575" text-anchor="middle">No burst</text>
+<text x="731" y="519" font-size="18" font-weight="700" fill="#4f6575" text-anchor="middle">First three wrong</text>
+<text x="1005" y="519" font-size="18" font-weight="700" fill="#4f6575" text-anchor="middle">First five wrong</text>
+<path d="M34 526L1146 526" stroke="#d5e0e5" stroke-width="1"/>
+<text x="34" y="554" font-size="18" font-weight="400" fill="#112e43" text-anchor="start">Wheels + gyro</text>
+<text x="444" y="554" font-size="19" font-weight="400" fill="#112e43" text-anchor="end">0.458</text>
+<text x="471" y="554" font-size="19" font-weight="400" fill="#112e43" text-anchor="start">·   3/9</text>
+<text x="717" y="554" font-size="19" font-weight="400" fill="#112e43" text-anchor="end">0.458</text>
+<text x="744" y="554" font-size="19" font-weight="400" fill="#112e43" text-anchor="start">·   3/9</text>
+<text x="991" y="554" font-size="19" font-weight="400" fill="#112e43" text-anchor="end">0.458</text>
+<text x="1018" y="554" font-size="19" font-weight="400" fill="#112e43" text-anchor="start">·   3/9</text>
+<path d="M34 569L1146 569" stroke="#d5e0e5" stroke-width="1"/>
+<text x="34" y="597" font-size="18" font-weight="400" fill="#112e43" text-anchor="start">Raw primary</text>
+<text x="444" y="597" font-size="19" font-weight="400" fill="#112e43" text-anchor="end">0.110</text>
+<text x="471" y="597" font-size="19" font-weight="400" fill="#112e43" text-anchor="start">·   9/9</text>
+<text x="717" y="597" font-size="19" font-weight="400" fill="#112e43" text-anchor="end">0.581</text>
+<text x="744" y="597" font-size="19" font-weight="400" fill="#112e43" text-anchor="start">·   5/9</text>
+<text x="991" y="597" font-size="19" font-weight="400" fill="#112e43" text-anchor="end">0.824</text>
+<text x="1018" y="597" font-size="19" font-weight="400" fill="#112e43" text-anchor="start">·   0/9</text>
+<path d="M34 612L1146 612" stroke="#d5e0e5" stroke-width="1"/>
+<text x="34" y="640" font-size="18" font-weight="700" fill="#a74318" text-anchor="start">Four to confirm</text>
+<text x="444" y="640" font-size="19" font-weight="700" fill="#a74318" text-anchor="end">0.126</text>
+<text x="471" y="640" font-size="19" font-weight="700" fill="#a74318" text-anchor="start">·   9/9</text>
+<text x="717" y="640" font-size="19" font-weight="700" fill="#a74318" text-anchor="end">0.142</text>
+<text x="744" y="640" font-size="19" font-weight="700" fill="#a74318" text-anchor="start">·   9/9</text>
+<text x="991" y="640" font-size="19" font-weight="700" fill="#a74318" text-anchor="end">0.886</text>
+<text x="1018" y="640" font-size="19" font-weight="700" fill="#a74318" text-anchor="start">·   3/9</text>
+<rect x="22" y="655" width="1136" height="43" fill="#dbf1eb"/>
+<path d="M34 655L1146 655" stroke="#d5e0e5" stroke-width="1"/>
+<text x="34" y="683" font-size="18" font-weight="700" fill="#006959" text-anchor="start">Add independent veto</text>
+<text x="444" y="683" font-size="19" font-weight="700" fill="#006959" text-anchor="end">0.126</text>
+<text x="471" y="683" font-size="19" font-weight="700" fill="#006959" text-anchor="start">·   9/9</text>
+<text x="717" y="683" font-size="19" font-weight="700" fill="#006959" text-anchor="end">0.142</text>
+<text x="744" y="683" font-size="19" font-weight="700" fill="#006959" text-anchor="start">·   9/9</text>
+<text x="991" y="683" font-size="19" font-weight="700" fill="#006959" text-anchor="end">0.146</text>
+<text x="1018" y="683" font-size="19" font-weight="700" fill="#006959" text-anchor="start">·   9/9</text>
+<path d="M34 698L1146 698" stroke="#d5e0e5" stroke-width="1"/>
+<text x="34" y="726" font-size="18" font-weight="400" fill="#112e43" text-anchor="start">Add shared-fault veto</text>
+<text x="444" y="726" font-size="19" font-weight="400" fill="#112e43" text-anchor="end">0.126</text>
+<text x="471" y="726" font-size="19" font-weight="400" fill="#112e43" text-anchor="start">·   9/9</text>
+<text x="717" y="726" font-size="19" font-weight="400" fill="#112e43" text-anchor="end">0.142</text>
+<text x="744" y="726" font-size="19" font-weight="400" fill="#112e43" text-anchor="start">·   9/9</text>
+<text x="991" y="726" font-size="19" font-weight="400" fill="#112e43" text-anchor="end">0.886</text>
+<text x="1018" y="726" font-size="19" font-weight="400" fill="#112e43" text-anchor="start">·   3/9</text>
+<path d="M34 745L1146 745" stroke="#d5e0e5" stroke-width="1"/>
+<text x="34" y="776" font-size="18" font-weight="400" fill="#4f6575" text-anchor="start">Sustained recovery requires ≤0.50 m and ≤10° through the finish for at least 2 s.</text>
+<text x="34" y="803" font-size="18" font-weight="400" fill="#4f6575" text-anchor="start">Both channels have 2° noise. The shared control adds the same +75° burst to both.</text>
+</g>
+</svg>

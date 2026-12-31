@@ -35,3 +35,11 @@ jobs:
           python -m tools.fault_study --csv /tmp/faults.csv --svg /tmp/faults.svg
           diff -q docs/faults.csv /tmp/faults.csv
           diff -q docs/faults.svg /tmp/faults.svg
+      - name: Verify all 135 switchback cases and the offline inspector
+        run: |
+          python -m tools.switchback --csv /tmp/switchback.csv --svg /tmp/switchback.svg
+          diff -q docs/switchback.csv /tmp/switchback.csv
+          diff -q docs/switchback.svg /tmp/switchback.svg
+          python -m tools.switchback_player /tmp/switchback.html
+          python -m zipfile -e docs/switchback-player.zip /tmp/inspector
+          diff -q /tmp/inspector/switchback.html /tmp/switchback.html

@@ -1,12 +1,23 @@
 # 轮速与陀螺仪融合定位
 
-[English](README.md) · [![Replay checks](https://github.com/MTMT0111/robot-sensor-fusion/actions/workflows/checks.yml/badge.svg)](https://github.com/MTMT0111/robot-sensor-fusion/actions/workflows/checks.yml) · [仿真采集](https://github.com/MTMT0111/ros2-turtlebot3-autonomous-robot/actions/runs/52580789175) · [算法实现](robot_sensor_fusion/core.py)
+[English](README.md) · [![Replay checks](https://github.com/MTMT0111/robot-sensor-fusion/actions/workflows/checks.yml/badge.svg)](https://github.com/MTMT0111/robot-sensor-fusion/actions/workflows/checks.yml) · [仿真记录](examples/switchback) · [算法实现](robot_sensor_fusion/core.py)
 
-**陀螺仪恢复后，第一条罗盘读数值得相信吗？** 在四次 Gazebo 行驶的回放中，最初三次模拟罗盘读数都出错时，立即启用的一致性检查被误导了。等到连续四次读数一致再更新，断流后位置均方根误差的中位数从 **0.960 米降至 0.433 米**。但把连续错误延长到五次后，四次确认法在 **12 组回放里都没能持续达标至终点**。
+**连续五次读数都错了，彼此却能吻合。** 在新的 Gazebo 折返路线上，陀螺仪断流十秒后，原来的四次确认法放过了第 4、5 条错误航向。加入第二路独立模拟航向后，9 组回放都拦下了这两条读数。如果两路同时出现相同偏移，额外检查一次也没能拦住。
 
-![八种罗盘条件、五种策略下的定位误差与持续恢复次数](docs/faults.svg)
+**[下载离线演示](https://github.com/MTMT0111/robot-sensor-fusion/raw/main/docs/switchback-player.zip)** · [135 行结果](docs/switchback.csv) · [采集前公开的实验方案](https://github.com/MTMT0111/robot-sensor-fusion/blob/227a1f92b931c00a2f32400faff0b17f96fb68d9/docs/switchback-protocol.md) · [判定逻辑](robot_sensor_fusion/crosscheck.py)
 
-[480 行逐组明细](docs/faults.csv) · [因果筛选策略](robot_sensor_fusion/guard.py) · [回放程序](tools/fault_study.py) · [结果核验](tests/test_fault_study.py)
+解压后打开 `switchback.html`，点击右上角的「中文」。停留在 **+4 秒**，把第二路航向从「独立噪声」切换到「共同故障」，同一条主航向就从「否决」变成了「送入滤波器」。演示展示前 12 秒的逐次判定，误差统计覆盖断流结束至终点的全部时间。
+
+![九个断流窗口的配对误差，以及五种方法在无偏移、连续三次和五次错误下的表现](docs/switchback.svg)
+
+## 换一条路线，旧结论还成立吗
+
+最初五条读数都偏移 +75° 时，四次确认法在此前 12 组回放中均未持续达标。新路线没有完全复现这个结果。原方法 **3/9** 持续达标，全部来自第 (20, 30] 秒断流的情形。加独立参照后 **9/9** 达标，两路共同故障时仍为 **3/9**。持续达标要求位置误差 ≤0.50 米、航向误差 ≤10°，并保持至终点至少两秒。
+
+- **误差和等待时间**。独立参照在 9 对回放中都降低了断流后位置均方根误差。两种方法各自的中位数为 **0.886 米和 0.146 米**。逐对相减后取中位数为 **−0.383 米**。在种子 701、第 (10, 20] 秒断流的回放里，加入独立参照后仍等了 **79.10 秒**才持续达标。
+- **干净数据和短暂故障**。只有噪声时，直接融合主航向在 8/9 组中优于等待四次确认，误差中位数分别为 0.110 和 0.126 米。最初三次出错时，四次确认法已在全部 9 组中持续达标，中位数为 0.142 米。在这两种条件下，第二路均未改变判定。
+- **额外信息的来源**。两路航向都来自仿真世界朝向，分别叠加标准差 2° 的独立噪声，每秒一条。四次确认通过后，如果同一时刻两路原始航向的最小夹角超过 12°，则跳过更新。只有校准后的主航向能进入扩展卡尔曼滤波器。
+- **适用范围**。三次采集都在同一路线上，每次复用三个断流窗口。701 和 703 的轮角与参考位姿文件完全一致，陀螺仪记录不同。703 有两段 9 毫秒采样间隔，注入断流前已有一个区间退回轮速估计。详见[采样与来源](examples/switchback/README.md)。这些结果无法验证实物传感器的可靠性。
 
 ## 复现
 
@@ -16,16 +27,26 @@
 git clone https://github.com/MTMT0111/robot-sensor-fusion.git
 cd robot-sensor-fusion
 python -m pip install .
+python -m tools.switchback --csv switchback.csv --svg switchback.svg
+python -m tools.switchback_player switchback.html
 python -m tools.fault_study --csv faults.csv --svg faults.svg
 robot-sensor-fusion examples/evaluation --svg circuit.svg
 robot-sensor-fusion examples/evaluation --drop 10 20 --svg loss.svg
 ```
 
-在仓库根目录运行。第一条实验命令输出 JSON 汇总，并从记录重建 CSV 和图表。请使用新文件名。后两条命令回放同一条环线，`--drop 10 20` 仅在回放时移除首个轮角时间戳之后第 (10, 20] 秒的陀螺仪读数。
+在仓库根目录使用新文件名运行。[折返回放](tools/switchback.py)输出 JSON 汇总，并从记录重建 CSV 和图表。演示生成器读取仓库内的 CSV，重新计算每条航向的判定。后两条命令回放同一条环线，`--drop 10 20` 仅在回放时移除首个轮角时间戳之后第 (10, 20] 秒的陀螺仪读数。
 
-## 等待确认的收益和代价
+## 最初四次行驶的对照
 
-最初三次读数出错时，普通罗盘的位置误差中位数从 0.287 米升至 0.780 米。即时筛选把错误读数作为判断依据，随后反而拒绝了正常读数，12 组误差都比普通罗盘高。**四次确认是观察到这个失败后才设计的策略**。它在同一批回放中有 11 组优于普通罗盘。绕柱路线第 10–20 秒断流时，误差从 0.284 米升至 0.556 米。在只有噪声时，等待使中位误差升至 0.341 米。这是对已有数据的探索，仍需用独立记录检验。
+在[此前的 Gazebo 回放](https://github.com/MTMT0111/ros2-turtlebot3-autonomous-robot/actions/runs/52580789175)中，最初三次模拟罗盘读数都出错时，即时一致性检查被误导。等到连续四次读数一致再更新，断流后位置均方根误差的中位数从 **0.960 米降至 0.433 米**。
+
+![八种罗盘条件、五种策略下的定位误差与持续恢复次数](docs/faults.svg)
+
+[480 行逐组明细](docs/faults.csv) · [因果筛选策略](robot_sensor_fusion/guard.py) · [回放程序](tools/fault_study.py) · [结果核验](tests/test_fault_study.py)
+
+### 等待确认的收益和代价
+
+最初三次读数出错时，普通罗盘的位置误差中位数从 0.287 米升至 0.780 米。即时筛选把错误读数作为判断依据，随后反而拒绝了正常读数，12 组误差都比普通罗盘高。**四次确认是观察到这个失败后才设计的策略**。它在同一批回放中有 11 组优于普通罗盘。绕柱路线第 10–20 秒断流时，误差从 0.284 米升至 0.556 米。在只有噪声时，等待使中位误差升至 0.341 米。这部分结果来自设计规则时使用的同一批记录。
 
 | 断流结束后的罗盘条件 | 普通罗盘 | 即时筛选 | 四次确认 |
 | --- | ---: | ---: | ---: |
@@ -95,4 +116,4 @@ python -m tools.heading_plot --svg heading.svg
 - 轮角约 50 Hz，陀螺仪约 200 Hz。对每个轮角区间 `(a,b]`，只使用截至 b 的该区间读数，按相邻时间戳的中点划分积分时长。读数不足两条或含边界在内的间隔超过 8 毫秒时回退到轮速。
 - EKF 用轮速预测圆弧运动，将当前区间转角加入状态，再用陀螺仪积分值修正。更新后只保留位置、朝向及其 3×3 协方差。默认轮半径 33 毫米、轮距 160 毫米。噪声标准差是预设参数，未使用路线拟合。未显式建模零偏、倾斜、打滑相关性和通信延迟。
 
-自带数据需放在同一目录，使用同一个时钟。`aligned.csv` 表头为 `t_ns,left_rad,right_rad,x_m,y_m,yaw_rad`，`imu.csv` 表头为 `t_ns,wz_rad_s`。时间用整数纳秒，长度用米，角度用弧度。轮角连续展开，前进为正。运行 `python -m unittest discover -s tests -v` 核对基础回放、筛选逻辑与故障样例。CI 另行复算全部 480 行并逐字节比对 CSV 和 SVG。
+自带数据需放在同一目录，使用同一个时钟。`aligned.csv` 表头为 `t_ns,left_rad,right_rad,x_m,y_m,yaw_rad`，`imu.csv` 表头为 `t_ns,wz_rad_s`。时间用整数纳秒，长度用米，角度用弧度。轮角连续展开，前进为正。运行 `python -m unittest discover -s tests -v` 核对基础回放、筛选逻辑与故障样例。CI 另行复算原有 480 行和新路线 135 行结果，逐字节比对 CSV、SVG 和解压后的演示页面。

@@ -30,3 +30,8 @@ jobs:
           python -m tools.heading_plot --svg /tmp/heading.svg
           diff -q docs/heading.csv /tmp/heading.csv
           diff -q docs/heading.svg /tmp/heading.svg
+      - name: Recompute all compass faults and both recovery policies
+        run: |
+          python -m tools.fault_study --csv /tmp/faults.csv --svg /tmp/faults.svg
+          diff -q docs/faults.csv /tmp/faults.csv
+          diff -q docs/faults.svg /tmp/faults.svg

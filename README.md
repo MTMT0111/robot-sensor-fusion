@@ -2,11 +2,13 @@
 
 [![Replay checks](https://github.com/MTMT0111/robot-sensor-fusion/actions/workflows/checks.yml/badge.svg)](https://github.com/MTMT0111/robot-sensor-fusion/actions/workflows/checks.yml) · [中文说明](README.zh-CN.md) · [Capture run](https://github.com/MTMT0111/ros2-turtlebot3-autonomous-robot/actions/runs/52580789175) · [Estimator](robot_sensor_fusion/core.py)
 
-**What happens when the gyro drops out during a turn?** Replay a TurtleBot3 circuit using the same wheel travel in three estimators. With continuous measurements, an extended Kalman filter (EKF) reduced position RMSE from **128.75 cm** with wheels alone to **8.04 cm**. Removing ten seconds of gyro data raised it to **145.84 cm**.
+**Would you trust the first compass reading after losing the gyro?** On four Gazebo drives, corrupting the first three synthetic headings fooled an immediate consistency check. Waiting for four agreeing readings reduced median post-outage position RMSE from **0.960 m to 0.433 m**. When the first five readings were wrong, **none of the 12 confirmation runs** stayed within tolerance through the finish.
 
-![Circuit with all 5,001 wheel intervals covered by simulated gyro readings](docs/circuit.svg)
+![Position RMSE across eight compass conditions and five methods, including early failures](docs/faults.svg)
 
-## Try the outage
+[480 replay results](docs/faults.csv) · [Causal filter](robot_sensor_fusion/guard.py) · [Experiment](tools/fault_study.py) · [Tests](tests/test_fault_study.py)
+
+## Reproduce the comparison
 
 Python 3.10+ with no runtime dependencies. Install in a virtual environment.
 
@@ -14,11 +16,44 @@ Python 3.10+ with no runtime dependencies. Install in a virtual environment.
 git clone https://github.com/MTMT0111/robot-sensor-fusion.git
 cd robot-sensor-fusion
 python -m pip install .
+python -m tools.fault_study --csv faults.csv --svg faults.svg
 robot-sensor-fusion examples/evaluation --svg circuit.svg
 robot-sensor-fusion examples/evaluation --drop 10 20 --svg loss.svg
 ```
 
-Both commands print JSON with measurement coverage, error metrics, final poses and covariance matrices. Use a fresh filename for each optional SVG. The second command omits readings with timestamps in **(10, 20] seconds** relative to the first wheel sample. It leaves the files intact.
+Run the study from the checkout. It prints JSON summaries and rebuilds both artifacts from the recorded inputs. Use fresh output paths. The last two commands replay one drive with and without gyro readings in **(10, 20] seconds** relative to its first wheel timestamp.
+
+## What recovery costs
+
+The first three post-outage outliers increased the plain compass median from 0.287 to 0.780 m. The immediate gate accepted the bad cluster and withheld good readings. It performed worse than the plain compass in all 12 pairs. **Four-reading confirmation was designed after seeing this failure.** It improved 11 of 12 pairs against the plain compass. The slalom with the 10–20 s outage got worse (0.284 → 0.556 m). On noise alone the extra delay increased median error to 0.341 m. These are exploratory comparisons on reused data.
+
+| Post-outage condition | Plain compass | Immediate gate | Four to confirm |
+| --- | ---: | ---: | ---: |
+| Noise only | 11/12 | 11/12 | 11/12 |
+| Three bad readings at seconds 5–7 | 4/12 | 11/12 | 11/12 |
+| Three bad readings at seconds 1–3 | 1/12 | 0/12 | 11/12 |
+| Five bad readings at seconds 1–5 | 1/12 | 0/12 | 0/12 |
+| New +15° bias after calibration | 0/12 | 0/12 | 0/12 |
+
+Counts require **position error ≤0.50 m and absolute wrapped yaw error ≤10°** at every wheel sample for at least the last two seconds. These are illustrative tolerances. The CSV reports elapsed seconds from the end of gyro loss to the first two-second hold (`first_hold_s`) and to the hold that lasts through the finish (`recovery_s`). Empty times mean the criterion was never observed for long enough. All 12 plain-compass runs with outliers at 5–7 s briefly qualified, but only four finished within tolerance. A short drive leaves less time to recover.
+
+A value of 0.02 s means the estimate already met the limits at the first wheel sample after the outage, before any compass update. This score cannot attribute recovery to a particular reading.
+
+### How the comparison works
+
+- **Inputs.** Each of four drives loses gyro readings in one of three ten-second windows. All five methods keep wheel odometry and resume gyro updates. The first two reproduce the [original paired study](docs/heading.csv) under noise alone. The remaining three additionally receive eight synthetic startup headings at seconds 1–8 for calibration only. This extra information matters.
+- **Faults.** The simulator adds seeded 2° Gaussian noise to world yaw at 1 Hz. Fixed ±15° biases also affect startup. The late +15° shift affects only post-outage readings. Each burst adds +75° to consecutive observations, starting one or five seconds after the outage. The combined case adds both fixed +15° and the later burst. Matching timestamps share noise draws across methods, faults and windows. There are 4 × 3 × 8 × 5 rows from four captures. No physical compass was recorded.
+- **Calibration.** At each exact wheel timestamp subtract unaided wheel/gyro yaw from measured yaw and wrap to the shortest angle. Use the startup circular medoid, the observed offset with the smallest sum of angular distances, as a fixed bias estimate. Startup assumes a known initial pose and reliable short-term inertial yaw. A bias appearing only after the outage can look like drift. The EKF keeps the original 2° measurement uncertainty and omits uncertainty shared through calibration.
+- **Immediate gate.** The first post-gap offset seeds a fresh history. Compare each subsequent offset with the circular medoid of up to seven preceding offsets. Withhold jumps above 12°. Rejected offsets enter history too. A three-reading burst at seconds 5–7 was withheld in all 12 cases. A corrupt initial cluster can anchor the gate in the wrong direction.
+- **Four to confirm.** Require four consecutive offsets all within 12° of each other before acquiring or replacing an anchor. Once acquired, use accepted history for the same check. Only the current confirmed reading reaches the EKF. Earlier poses stay unchanged. A persistent fault can satisfy consensus. The original 2-radian innovation gate still applies after both screens.
+
+Use `robust_recover(samples, imu, calibration, headings, confirm=4)` from [guard.py](robot_sensor_fusion/guard.py) for your own exact-stamp readings. The default `confirm=1` selects the immediate gate. Both return an estimate and the screen decisions. The simulator and scorer use reference yaw. The estimators use the initial pose, then only sensor data up to each timestamp. [Isolation tests](tests/test_guard.py) change later truth and truncate future readings.
+
+## Why absolute heading helps
+
+On a TurtleBot3 circuit with continuous measurements, the extended Kalman filter (EKF) reduced position RMSE from **128.75 cm** with wheels alone to **8.04 cm**. Removing ten seconds of gyro data raised it to **145.84 cm**.
+
+![Circuit with all 5,001 wheel intervals covered by simulated gyro readings](docs/circuit.svg)
 
 ![The same drive with 500 wheel intervals missing gyro updates, highlighted in amber](docs/drop.svg)
 
